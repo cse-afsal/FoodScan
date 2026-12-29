@@ -1,66 +1,201 @@
-import { useEffect, useRef, useState } from 'react'
-import { BrowserMultiFormatReader, IScannerControls, DecodeHintType, BarcodeFormat } from '@zxing/browser'
-import { Html5Qrcode } from 'html5-qrcode'
-import { ArrowLeft, Camera, CameraOff, Flashlight, FlashlightOff, RefreshCw } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
-import { normalizeScannedCode } from '../lib/barcode'
-import { useAppStore } from '../store/appStore'
+import { useRef, useState } from 'react'
+import { BarcodeScanningResult, CameraType, CameraView, useCameraPermissions } from 'expo-camera'
+import { ArrowLeft, Barcode, CameraOff, Flashlight, FlashlightOff, RefreshCw } from 'lucide-react-native'
+import { ActivityIndicator, Pressable, StyleSheet, Text, Vibration, View } from 'react-native'
+import { normalizeScannedCode } from '../utils/barcode'
 
-export function ScannerPage() {
-  const video = useRef<HTMLVideoElement>(null)
-  const scannerRef = useRef<BrowserMultiFormatReader | null>(null)
-  const controls = useRef<IScannerControls | null>(null)
-  const [cameraState, setCameraState] = useState<'starting' | 'ready' | 'denied' | 'error'>('starting')
-  const [facing, setFacing] = useState<'environment' | 'user'>('environment')
-  const [torch, setTorch] = useState(false)
-  const navigate = useNavigate()
-  const lookup = useAppStore((s) => s.lookup)
-
-  useEffect(() => {
-    let active = true
-    const hints = new Map<DecodeHintType, unknown>()
-    hints.set(DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.UPC_E, BarcodeFormat.QR_CODE])
-    const reader = new BrowserMultiFormatReader(hints, { delayBetweenScanAttempts: 220, delayBetweenScanSuccess: 900 })
-    scannerRef.current = reader
-    void reader.decodeFromConstraints({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }, video.current!, async (result, _error, scanControls) => {
-      controls.current = scanControls
-      if (!active) return
-      if (result) {
-        const code = normalizeScannedCode(result.getText())
-        if (!code) return
-        active = false; controls.current?.stop()
-        if ('vibrate' in navigator) navigator.vibrate(80)
-        try { const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; const ctx = new AudioCtx(); const oscillator = ctx.createOscillator(); const gain = ctx.createGain(); oscillator.frequency.value = 880; gain.gain.value = 0.07; oscillator.connect(gain); gain.connect(ctx.destination); oscillator.start(); oscillator.stop(ctx.currentTime + .11); oscillator.onended = () => void ctx.close() } catch { /* haptic is enough */ }
-        await lookup(code); navigate(`/product/${code}`)
-      }
-    }).then((scanControls) => { controls.current = scanControls; if (active) setCameraState('ready'); else scanControls.stop() }).catch((error: unknown) => {
-      if (!active) return
-      const name = error instanceof Error ? error.name : ''
-      setCameraState(name === 'NotAllowedError' || name === 'PermissionDeniedError' ? 'denied' : 'error')
-    })
-    return () => { active = false; controls.current?.stop(); scannerRef.current?.reset() }
-  }, [facing, lookup, navigate])
-
-  const toggleTorch = async () => {
-    const track = video.current?.srcObject instanceof MediaStream ? video.current.srcObject.getVideoTracks()[0] : null
-    if (!track) return
-    try { await track.applyConstraints({ advanced: [{ torch: !torch } as MediaTrackConstraintSet] }); setTorch(!torch) } catch { setTorch(false) }
-  }
-  const fallback = async () => {
-    if (!video.current || !navigator.mediaDevices?.getUserMedia) { setCameraState('error'); return }
-    try {
-      const scanner = new Html5Qrcode('fallback-scanner', { verbose: false })
-      await scanner.start({ facingMode: facing }, { fps: 10, qrbox: { width: 250, height: 170 }, formatsToSupport: [0, 1, 2, 3, 4] }, async (text) => {
-        const code = normalizeScannedCode(text); if (!code) return
-        await scanner.stop(); if ('vibrate' in navigator) navigator.vibrate(80); await lookup(code); navigate(`/product/${code}`)
-      }, () => {})
-      setCameraState('ready')
-    } catch { setCameraState('error') }
-  }
-
-  return <div className="scanner-page"><header className="scanner-header"><Link to="/" className="scanner-back"><ArrowLeft size={20}/><span>Close</span></Link><span className="scanner-title">Scan a product</span><button className="flip-button" onClick={() => setFacing((value) => value === 'environment' ? 'user' : 'environment')} aria-label="Flip camera"><RefreshCw size={19}/></button></header>
-    <div className="camera-view"><video ref={video} className="camera-video" muted playsInline/><div className="camera-shade"/><div className="scan-frame"><i/><i/><i/><i/><div className="scan-line"/></div><div id="fallback-scanner" className="fallback-scanner"/><div className="camera-center-message">{cameraState === 'starting' && <span className="camera-message"><span className="spinner light-spinner"/>Starting camera…</span>}{cameraState === 'denied' && <div className="camera-message permission-message"><CameraOff size={26}/><strong>Camera access is off</strong><span>Allow camera access in your browser settings, then try again. You can also enter the barcode manually.</span><button onClick={() => window.location.reload()}>Try camera again</button></div>}{cameraState === 'error' && <div className="camera-message permission-message"><Camera size={25}/><strong>Camera unavailable</strong><span>Check your browser permissions and use the manual entry option below.</span><button onClick={() => void fallback()}>Try backup scanner</button></div>}</div></div>
-    <div className="scanner-footer"><p>Place the barcode inside the frame</p><div className="scanner-controls"><button onClick={() => void toggleTorch()} className={torch ? 'control-button selected' : 'control-button'} aria-label={torch ? 'Turn torch off' : 'Turn torch on'}>{torch ? <FlashlightOff size={19}/> : <Flashlight size={19}/>}<span>{torch ? 'Torch on' : 'Torch'}</span></button><span className="scanner-hint">EAN · UPC · QR</span><Link to="/" className="manual-link"><BarcodeIcon/><span>Type it in</span></Link></div></div>
-  </div>
+interface ScannerPageProps {
+  onClose: () => void
+  onScanned: (barcode: string) => void
 }
-function BarcodeIcon() { return <span className="barcode-control">▥</span> }
+
+export function ScannerPage({ onClose, onScanned }: ScannerPageProps) {
+  const [permission, requestPermission] = useCameraPermissions()
+  const [facing, setFacing] = useState<CameraType>('back')
+  const [torch, setTorch] = useState(false)
+  const scannedLock = useRef(false)
+
+  const handleBarcodeScanned = (result: BarcodeScanningResult) => {
+    if (scannedLock.current) return
+    const code = normalizeScannedCode(result.data)
+    if (!code) return
+    scannedLock.current = true
+    Vibration.vibrate(80)
+    onScanned(code)
+  }
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Pressable style={styles.headerBtn} onPress={onClose} accessibilityRole="button">
+          <ArrowLeft size={20} color="rgba(255,255,255,0.85)" />
+          <Text style={styles.headerBtnText}>Close</Text>
+        </Pressable>
+        <Text style={styles.headerTitle}>Scan a product</Text>
+        <Pressable
+          style={styles.headerBtn}
+          onPress={() => setFacing((prev) => (prev === 'back' ? 'front' : 'back'))}
+          accessibilityRole="button"
+          accessibilityLabel="Flip camera"
+        >
+          <RefreshCw size={19} color="rgba(255,255,255,0.85)" />
+        </Pressable>
+      </View>
+
+      <View style={styles.cameraArea}>
+        {!permission ? (
+          <View style={styles.centerBox}>
+            <ActivityIndicator size="large" color="#d9edac" />
+            <Text style={styles.centerText}>Checking camera permission…</Text>
+          </View>
+        ) : !permission.granted ? (
+          <View style={styles.permissionCard}>
+            <CameraOff size={28} color="#d9edac" />
+            <Text style={styles.permissionTitle}>Camera access needed</Text>
+            <Text style={styles.permissionBody}>
+              Allow camera access so FoodScan can read EAN-13, EAN-8, UPC-A, and UPC-E barcodes.
+            </Text>
+            <Pressable style={styles.permissionButton} onPress={() => void requestPermission()}>
+              <Text style={styles.permissionButtonText}>Allow camera</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <>
+            <CameraView
+              style={StyleSheet.absoluteFill}
+              facing={facing}
+              enableTorch={torch}
+              barcodeScannerSettings={{
+                barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'],
+              }}
+              onBarcodeScanned={handleBarcodeScanned}
+            />
+            <View style={styles.overlay} pointerEvents="none">
+              <View style={styles.scanFrame}>
+                <View style={[styles.corner, styles.topLeft]} />
+                <View style={[styles.corner, styles.topRight]} />
+                <View style={[styles.corner, styles.bottomLeft]} />
+                <View style={[styles.corner, styles.bottomRight]} />
+              </View>
+            </View>
+          </>
+        )}
+      </View>
+
+      <View style={styles.footer}>
+        <Text style={styles.footerHint}>Place the barcode inside the frame</Text>
+        <View style={styles.controls}>
+          <Pressable
+            style={styles.controlButton}
+            onPress={() => setTorch((prev) => !prev)}
+            accessibilityRole="button"
+          >
+            {torch ? <FlashlightOff size={19} color="#d9edac" /> : <Flashlight size={19} color="#ffffff" />}
+            <Text style={[styles.controlText, torch && styles.controlTextActive]}>
+              {torch ? 'Torch on' : 'Torch'}
+            </Text>
+          </Pressable>
+
+          <Text style={styles.formatHint}>EAN-13 · EAN-8 · UPC</Text>
+
+          <Pressable style={styles.controlButton} onPress={onClose} accessibilityRole="button">
+            <Barcode size={19} color="#d9edac" />
+            <Text style={styles.controlTextActive}>Type it in</Text>
+          </Pressable>
+        </View>
+      </View>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#12271f' },
+  header: {
+    height: 60,
+    paddingHorizontal: 18,
+    backgroundColor: '#162d24',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  headerBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 6 },
+  headerBtnText: { color: 'rgba(255,255,255,0.85)', fontSize: 14 },
+  headerTitle: { color: '#ffffff', fontSize: 15, fontWeight: '600' },
+  cameraArea: {
+    flex: 1,
+    backgroundColor: '#14211c',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  overlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(7, 17, 13, 0.25)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scanFrame: {
+    width: '78%',
+    maxWidth: 320,
+    height: 180,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: 'rgba(217, 237, 172, 0.4)',
+    position: 'relative',
+  },
+  corner: {
+    position: 'absolute',
+    width: 24,
+    height: 24,
+    borderColor: '#d9edac',
+  },
+  topLeft: { top: -1, left: -1, borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: 18 },
+  topRight: { top: -1, right: -1, borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: 18 },
+  bottomLeft: { bottom: -1, left: -1, borderBottomWidth: 3, borderLeftWidth: 3, borderBottomLeftRadius: 18 },
+  bottomRight: { bottom: -1, right: -1, borderBottomWidth: 3, borderRightWidth: 3, borderBottomRightRadius: 18 },
+  centerBox: { alignItems: 'center', gap: 12 },
+  centerText: { color: '#ffffff', fontSize: 13 },
+  permissionCard: {
+    width: '84%',
+    maxWidth: 320,
+    backgroundColor: 'rgba(18, 39, 31, 0.94)',
+    borderRadius: 18,
+    padding: 24,
+    alignItems: 'center',
+    gap: 10,
+  },
+  permissionTitle: { color: '#ffffff', fontSize: 16, fontWeight: '700' },
+  permissionBody: { color: 'rgba(255,255,255,0.72)', fontSize: 13, textAlign: 'center', lineHeight: 19 },
+  permissionButton: {
+    marginTop: 6,
+    backgroundColor: '#d9edac',
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+  },
+  permissionButtonText: { color: '#193d33', fontSize: 13, fontWeight: '700' },
+  footer: {
+    backgroundColor: '#162d24',
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 22,
+  },
+  footerHint: {
+    textAlign: 'center',
+    color: 'rgba(255,255,255,0.78)',
+    fontSize: 13,
+    marginBottom: 16,
+  },
+  controls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  controlButton: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 6 },
+  controlText: { color: 'rgba(255,255,255,0.85)', fontSize: 12 },
+  controlTextActive: { color: '#d9edac', fontSize: 12, fontWeight: '600' },
+  formatHint: { color: 'rgba(255,255,255,0.45)', fontSize: 10, letterSpacing: 1 },
+})

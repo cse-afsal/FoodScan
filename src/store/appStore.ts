@@ -1,24 +1,69 @@
 import { create } from 'zustand'
 import { lookupProduct } from '../services/products'
 import type { Product } from '../types/product'
-import { db } from '../db/database'
+import { getScanHistory, saveScanToHistory } from '../utils/storage'
 
-type LookupState = 'idle' | 'loading' | 'found' | 'not-found' | 'error' | 'invalid'
-type AppStore = { product: Product | null; lookupState: LookupState; recent: Product[]; error: string; lookup: (barcode: string) => Promise<void>; loadRecent: () => Promise<void>; clearLookup: () => void }
+export type LookupState = 'idle' | 'loading' | 'found' | 'not-found' | 'error' | 'invalid'
+
+type AppStore = {
+  product: Product | null
+  activeBarcode: string
+  lookupState: LookupState
+  recent: Product[]
+  error: string
+  lookup: (barcode: string) => Promise<void>
+  loadRecent: () => Promise<void>
+  clearLookup: () => void
+}
+
 export const useAppStore = create<AppStore>((set) => ({
-  product: null, lookupState: 'idle', recent: [], error: '',
-  clearLookup: () => set({ product: null, lookupState: 'idle', error: '' }),
+  product: null,
+  activeBarcode: '',
+  lookupState: 'idle',
+  recent: [],
+  error: '',
+  clearLookup: () => set({ product: null, activeBarcode: '', lookupState: 'idle', error: '' }),
   loadRecent: async () => {
-    try { const records = await db.scans.orderBy('scannedAt').reverse().limit(6).toArray(); set({ recent: records.map((r) => ({ barcode: r.barcode, name: r.name, brand: r.brand, image: r.image, quantity: '', categories: [] })) }) } catch { set({ recent: [] }) }
+    const records = (await getScanHistory()).slice(0, 6)
+    set({
+      recent: records.map((r) => ({
+        barcode: r.barcode,
+        name: r.name,
+        brand: r.brand,
+        image: r.image,
+        quantity: r.quantity ?? '',
+        categories: r.categories ?? [],
+        ingredientsText: r.ingredientsText ?? '',
+      })),
+    })
   },
   lookup: async (barcode) => {
-    set({ lookupState: 'loading', product: null, error: '' })
+    set({ lookupState: 'loading', activeBarcode: barcode, product: null, error: '' })
     try {
       const result = await lookupProduct(barcode)
-      if (result.kind === 'not-found') { set({ lookupState: 'not-found' }); return }
+      if (result.kind === 'not-found') {
+        set({ lookupState: 'not-found' })
+        return
+      }
       set({ product: result.product, lookupState: 'found' })
-      try { await db.scans.add({ barcode: result.product.barcode, name: result.product.name, brand: result.product.brand, image: result.product.image, scannedAt: Date.now() }) } catch { /* storage is optional */ }
-      try { const records = await db.scans.orderBy('scannedAt').reverse().limit(6).toArray(); set({ recent: records.map((r) => ({ barcode: r.barcode, name: r.name, brand: r.brand, image: r.image, quantity: '', categories: [] })) }) } catch { /* storage is optional */ }
-    } catch (error) { const invalid = (error as { code?: string }).code === 'invalid'; set({ lookupState: invalid ? 'invalid' : 'error', error: error instanceof Error ? error.message : 'Something went wrong.' }) }
+      const updated = (await saveScanToHistory(result.product)).slice(0, 6)
+      set({
+        recent: updated.map((r) => ({
+          barcode: r.barcode,
+          name: r.name,
+          brand: r.brand,
+          image: r.image,
+          quantity: r.quantity,
+          categories: r.categories,
+          ingredientsText: r.ingredientsText,
+        })),
+      })
+    } catch (error) {
+      const invalid = (error as { code?: string }).code === 'invalid'
+      set({
+        lookupState: invalid ? 'invalid' : 'error',
+        error: error instanceof Error ? error.message : 'Something went wrong.',
+      })
+    }
   },
 }))
