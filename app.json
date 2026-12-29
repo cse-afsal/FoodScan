@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "FoodScan",
+    "slug": "foodscan",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "FoodScan uses the camera to scan packaged food barcodes."
+      }
+    },
+    "android": {
+      "package": "com.foodscan.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#193D33",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow FoodScan to access your camera to scan food barcodes."
+        }
+      ]
+    ]
+  }
+}
