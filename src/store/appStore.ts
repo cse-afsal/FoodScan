@@ -34,6 +34,11 @@ export const useAppStore = create<AppStore>((set) => ({
         quantity: r.quantity ?? '',
         categories: r.categories ?? [],
         ingredientsText: r.ingredientsText ?? '',
+        additivesTags: [],
+        allergensTags: [],
+        allergensText: '',
+        tracesTags: [],
+        tracesText: '',
       })),
     })
   },
@@ -56,6 +61,11 @@ export const useAppStore = create<AppStore>((set) => ({
           quantity: r.quantity,
           categories: r.categories,
           ingredientsText: r.ingredientsText,
+          additivesTags: [],
+          allergensTags: [],
+          allergensText: '',
+          tracesTags: [],
+          tracesText: '',
         })),
       })
     } catch (error) {

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { Product } from '../types/product'
 
 const HISTORY_KEY = 'foodscan_history_v1'
+const DV_STANDARD_KEY = 'foodscan_dv_standard_v1'
 const MAX_RECENT = 20
 
 export interface ScanHistoryItem {
@@ -55,4 +56,21 @@ export async function saveScanToHistory(product: Product): Promise<ScanHistoryIt
     // Ignore storage quota or access errors
   }
   return next
+}
+
+export async function getDailyValueStandard(): Promise<'WHO' | 'FDA'> {
+  try {
+    const raw = await AsyncStorage.getItem(DV_STANDARD_KEY)
+    return raw === 'FDA' ? 'FDA' : 'WHO'
+  } catch {
+    return 'WHO'
+  }
+}
+
+export async function setDailyValueStandard(standard: 'WHO' | 'FDA'): Promise<void> {
+  try {
+    await AsyncStorage.setItem(DV_STANDARD_KEY, standard)
+  } catch {
+    // Ignore storage errors
+  }
 }

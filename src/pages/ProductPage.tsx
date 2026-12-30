@@ -1,17 +1,35 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import * as Linking from 'expo-linking'
 import { ArrowLeft, Barcode, ExternalLink, RotateCcw } from 'lucide-react-native'
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { AllergensBanner } from '../components/AllergensBanner'
+import { BrandDetailsCard } from '../components/BrandDetailsCard'
+import { IngredientsSection } from '../components/IngredientsSection'
+import { NutritionTable } from '../components/NutritionTable'
+import { ScoresBadgesCard } from '../components/ScoresBadgesCard'
 import { VerdictCard } from '../components/VerdictCard'
 import { useBarcodeLookup } from '../hooks/useBarcodeLookup'
+import { extractAllergens } from '../lib/ingredients/allergens'
 
 interface ProductPageProps {
   barcode: string
   onBack: () => void
+  onSelectBarcode: (barcode: string) => void
 }
 
-export function ProductPage({ barcode, onBack }: ProductPageProps) {
+export function ProductPage({ barcode, onBack, onSelectBarcode }: ProductPageProps) {
   const { product, lookupState, error, lookup, clearLookup } = useBarcodeLookup()
+
+  const allergenResult = useMemo(() => {
+    if (!product) return null
+    return extractAllergens({
+      allergensTags: product.allergensTags,
+      allergensText: product.allergensText,
+      tracesTags: product.tracesTags,
+      tracesText: product.tracesText,
+      ingredientsText: product.ingredientsText,
+    })
+  }, [product])
 
   useEffect(() => {
     void lookup(barcode)
@@ -95,6 +113,7 @@ export function ProductPage({ barcode, onBack }: ProductPageProps) {
 
       {lookupState === 'found' && product && (
         <>
+          {allergenResult && <AllergensBanner result={allergenResult} />}
           {product.healthVerdict && <VerdictCard verdict={product.healthVerdict} />}
           <View style={styles.productCard}>
           <View style={styles.productImageArea}>
@@ -142,16 +161,24 @@ export function ProductPage({ barcode, onBack }: ProductPageProps) {
             )}
 
             <View style={styles.divider} />
-            <Text style={styles.eyebrow}>INGREDIENTS</Text>
-            {product.ingredientsText ? (
-              <Text style={styles.ingredientsText}>{product.ingredientsText}</Text>
-            ) : (
-              <Text style={styles.ingredientsEmpty}>
-                Ingredients list not provided for this product.
-              </Text>
-            )}
+            <IngredientsSection
+              ingredientsText={product.ingredientsText}
+              additivesTags={product.additivesTags}
+            />
           </View>
         </View>
+
+        <View style={styles.spacer} />
+        <ScoresBadgesCard
+          nutriScoreGrade={product.nutriScoreGrade}
+          ecoScoreGrade={product.ecoScoreGrade}
+        />
+        <NutritionTable
+          nutriments={product.nutriments}
+          servingSize={product.servingSize}
+          servingQuantity={product.servingQuantity}
+        />
+        <BrandDetailsCard product={product} onSelectBarcode={onSelectBarcode} />
         </>
       )}
     </ScrollView>
@@ -276,6 +303,7 @@ const styles = StyleSheet.create({
   },
   pillText: { fontSize: 11, color: '#75837a' },
   divider: { height: 1, backgroundColor: '#eef1ec', marginVertical: 18 },
+  spacer: { height: 14 },
   ingredientsText: { marginTop: 8, fontSize: 14, lineHeight: 22, color: '#2b473c' },
   ingredientsEmpty: { marginTop: 8, fontSize: 13, color: '#819088', fontStyle: 'italic' },
   comingCard: {
