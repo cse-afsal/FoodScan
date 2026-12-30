@@ -55,6 +55,7 @@ export default function App() {
           <ProductPage
             barcode={screen.barcode}
             onBack={() => setScreen({ name: 'tabs' })}
+            onSelectBarcode={(barcode) => setScreen({ name: 'product', barcode })}
           />
         )}
 

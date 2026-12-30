@@ -1,0 +1,402 @@
+{
+  "_sources": [
+    "EFSA (European Food Safety Authority) Scientific Opinions & EU Regulation (EC) No 1333/2008",
+    "FSSAI (Food Safety and Standards Authority of India) Food Products Standards and Food Additives Regulations, 2011",
+    "US FDA Food Additive Status List & Codex Alimentarius (GSFA)"
+  ],
+  "additives": {
+    "E100": {
+      "code": "E100",
+      "name": "Curcumin",
+      "purpose": "Natural yellow-orange color derived from turmeric",
+      "category": "color",
+      "regulatoryNote": "Permitted in EU (EFSA), India (FSSAI), and US (FDA).",
+      "whyItMatters": "A plant-derived pigment generally considered safe at normal food levels.",
+      "source": "EFSA Journal 2010;8(9):1679 & FSSAI Additives Regulations"
+    },
+    "E102": {
+      "code": "E102",
+      "name": "Tartrazine",
+      "purpose": "Synthetic yellow azo food color",
+      "category": "color",
+      "regulatoryNote": "Permitted in EU with mandatory warning ('may have an adverse effect on activity and attention in children'); permitted in India under FSSAI limits.",
+      "whyItMatters": "Synthetic azo dye linked in some studies (Southampton study) to hyperactivity in sensitive children; uncertain whether effect generalizes to all children.",
+      "uncertain": true,
+      "source": "EU Regulation (EC) 1333/2008 Annex V & FSSAI"
+    },
+    "E104": {
+      "code": "E104",
+      "name": "Quinoline Yellow",
+      "purpose": "Synthetic greenish-yellow food color",
+      "category": "color",
+      "regulatoryNote": "Restricted in EU (requires child activity warning); not permitted as a food color in the US (FDA); permitted in specific categories in India (FSSAI).",
+      "whyItMatters": "Synthetic dye with stricter limits in Europe and banned in US foods due to potential behavioral sensitivity in children.",
+      "uncertain": true,
+      "source": "EU Regulation (EC) 1333/2008 & EFSA 2009"
+    },
+    "E110": {
+      "code": "E110",
+      "name": "Sunset Yellow FCF",
+      "purpose": "Synthetic orange-yellow azo food color",
+      "category": "color",
+      "regulatoryNote": "Permitted in EU with child hyperactivity warning label; permitted in India under FSSAI limits.",
+      "whyItMatters": "Synthetic dye that may trigger sensitivity or hyperactivity in some children; offers no nutritional value.",
+      "uncertain": true,
+      "source": "EU Regulation (EC) 1333/2008 Annex V & FSSAI"
+    },
+    "E120": {
+      "code": "E120",
+      "name": "Carmine / Cochineal",
+      "purpose": "Natural red food color from cochineal insects",
+      "category": "color",
+      "regulatoryNote": "Permitted in EU, India (FSSAI), and US (FDA, must be declared on label).",
+      "whyItMatters": "Not vegetarian or vegan (insect-derived), and can rarely cause allergic reactions.",
+      "source": "EFSA Journal 2015;13(11):4288 & FDA 21 CFR 73.100"
+    },
+    "E122": {
+      "code": "E122",
+      "name": "Azorubine / Carmoisine",
+      "purpose": "Synthetic red azo food color",
+      "category": "color",
+      "regulatoryNote": "Permitted in EU with child hyperactivity warning; banned in US foods (FDA); permitted in India under FSSAI limits.",
+      "whyItMatters": "Synthetic azo dye banned in the US and flagged in the EU for potential effects on children's attention.",
+      "uncertain": true,
+      "source": "EU Regulation (EC) 1333/2008 & FSSAI"
+    },
+    "E124": {
+      "code": "E124",
+      "name": "Ponceau 4R",
+      "purpose": "Synthetic strawberry-red azo food color",
+      "category": "color",
+      "regulatoryNote": "Permitted in EU with child hyperactivity warning; not approved in the US (FDA); permitted in India under FSSAI limits.",
+      "whyItMatters": "Synthetic azo dye with regional restrictions and EU warning requirements for children.",
+      "uncertain": true,
+      "source": "EU Regulation (EC) 1333/2008 & EFSA 2009"
+    },
+    "E129": {
+      "code": "E129",
+      "name": "Allura Red AC",
+      "purpose": "Synthetic bright-red azo food color",
+      "category": "color",
+      "regulatoryNote": "Permitted in EU with child hyperactivity warning; permitted in US (FD&C Red 40) and India (FSSAI).",
+      "whyItMatters": "Commonly found in candies and drinks; associated in some studies with hyperactivity in sensitive children.",
+      "uncertain": true,
+      "source": "EU Regulation (EC) 1333/2008 & FDA"
+    },
+    "E133": {
+      "code": "E133",
+      "name": "Brilliant Blue FCF",
+      "purpose": "Synthetic blue food color",
+      "category": "color",
+      "regulatoryNote": "Permitted in EU (EFSA), US (FD&C Blue 1), and India (FSSAI).",
+      "whyItMatters": "Synthetic dye mostly used in brightly colored snacks and beverages; low absorption in the gut.",
+      "source": "EFSA Journal 2010;8(11):1853 & FSSAI"
+    },
+    "E150A": {
+      "code": "E150A",
+      "name": "Plain Caramel Color",
+      "purpose": "Brown food color made by heating sugars",
+      "category": "color",
+      "regulatoryNote": "Permitted in EU (EFSA), India (FSSAI), and US (FDA).",
+      "whyItMatters": "Class I caramel color does not use ammonia or sulfites during manufacture.",
+      "source": "EFSA Journal 2011;9(3):2004"
+    },
+    "E150D": {
+      "code": "E150D",
+      "name": "Sulfite Ammonia Caramel",
+      "purpose": "Dark brown food color common in colas and sauces",
+      "category": "color",
+      "regulatoryNote": "Permitted in EU (EFSA), US (FDA), and India (FSSAI) within acceptable daily intake limits.",
+      "whyItMatters": "Class IV caramel can contain trace 4-MEI (4-methylimidazole) formed during processing; safety margins are debated at very high intakes.",
+      "uncertain": true,
+      "source": "EFSA Journal 2011;9(3):2004 & US FDA"
+    },
+    "E160A": {
+      "code": "E160A",
+      "name": "Beta-Carotene",
+      "purpose": "Natural orange-yellow color and vitamin A precursor",
+      "category": "color",
+      "regulatoryNote": "Permitted in EU (EFSA), India (FSSAI), and US (FDA).",
+      "whyItMatters": "Naturally occurring plant pigment; safe in foods.",
+      "source": "EFSA Journal 2012;10(3):2593"
+    },
+    "E171": {
+      "code": "E171",
+      "name": "Titanium Dioxide",
+      "purpose": "White pigment and opacifier",
+      "category": "color",
+      "regulatoryNote": "Banned as a food additive in the EU since 2022 (EFSA); still permitted in US (FDA) and India (FSSAI).",
+      "whyItMatters": "EFSA concluded in 2021 that genotoxicity concerns could not be ruled out for nanoparticles, leading to its EU ban.",
+      "uncertain": true,
+      "source": "EFSA Journal 2021;19(5):6585 & EU Reg 2022/63"
+    },
+    "E200": {
+      "code": "E200",
+      "name": "Sorbic Acid",
+      "purpose": "Preservative that prevents mold and yeast growth",
+      "category": "preservative",
+      "regulatoryNote": "Permitted in EU (EFSA), India (FSSAI), and US (FDA).",
+      "whyItMatters": "Widely used preservative with a strong safety record at permitted levels.",
+      "source": "EFSA Journal 2015;13(6):4144"
+    },
+    "E202": {
+      "code": "E202",
+      "name": "Potassium Sorbate",
+      "purpose": "Preservative that inhibits mold, yeast, and fungi",
+      "category": "preservative",
+      "regulatoryNote": "Permitted in EU (EFSA), India (FSSAI), and US (FDA).",
+      "whyItMatters": "One of the mildest and most common preservatives in packaged foods and drinks.",
+      "source": "EFSA Journal 2015;13(6):4144 & FSSAI"
+    },
+    "E211": {
+      "code": "E211",
+      "name": "Sodium Benzoate",
+      "purpose": "Preservative used in acidic drinks, sauces, and pickles",
+      "category": "preservative",
+      "regulatoryNote": "Permitted in EU, India (FSSAI), and US (FDA) within limits.",
+      "whyItMatters": "When combined with vitamin C (ascorbic acid) under heat or light, trace amounts of benzene can form; also included in the EU Southampton dye/preservative study.",
+      "uncertain": true,
+      "source": "EFSA Journal 2016;14(3):4433 & US FDA"
+    },
+    "E220": {
+      "code": "E220",
+      "name": "Sulfur Dioxide",
+      "purpose": "Preservative and antioxidant in dried fruits and drinks",
+      "category": "preservative",
+      "regulatoryNote": "Permitted in EU, India (FSSAI), and US (FDA); must be declared as a sulfite allergen above 10 mg/kg.",
+      "whyItMatters": "Can trigger asthma or respiratory reactions in sulfite-sensitive individuals.",
+      "source": "EFSA Journal 2016;14(4):4438"
+    },
+    "E250": {
+      "code": "E250",
+      "name": "Sodium Nitrite",
+      "purpose": "Preservative and curing agent in processed meats",
+      "category": "preservative",
+      "regulatoryNote": "Permitted in EU, India (FSSAI), and US (FDA) with strict maximum limits.",
+      "whyItMatters": "Prevents botulism in cured meats, but nitrites can form carcinogenic nitrosamines during high-heat cooking or digestion.",
+      "source": "EFSA Journal 2017;15(6):4786 & IARC"
+    },
+    "E251": {
+      "code": "E251",
+      "name": "Sodium Nitrate",
+      "purpose": "Preservative in cured meats and some aged cheeses",
+      "category": "preservative",
+      "regulatoryNote": "Permitted in EU, India (FSSAI), and US (FDA) within strict limits.",
+      "whyItMatters": "Converts slowly to nitrite in food and the body; frequent processed meat consumption is linked to higher health risks.",
+      "source": "EFSA Journal 2017;15(6):4787"
+    },
+    "E282": {
+      "code": "E282",
+      "name": "Calcium Propionate",
+      "purpose": "Mold inhibitor commonly used in packaged bread",
+      "category": "preservative",
+      "regulatoryNote": "Permitted in EU (EFSA), India (FSSAI), and US (FDA).",
+      "whyItMatters": "Generally recognized as safe for extending bread shelf life.",
+      "source": "EFSA Journal 2014;12(7):3779"
+    },
+    "E300": {
+      "code": "E300",
+      "name": "Ascorbic Acid (Vitamin C)",
+      "purpose": "Antioxidant and flour treatment agent",
+      "category": "additive",
+      "regulatoryNote": "Permitted globally (EU, FSSAI, FDA).",
+      "whyItMatters": "Vitamin C used to prevent browning and preserve freshness.",
+      "source": "EFSA Journal 2015;13(5):4087"
+    },
+    "E306": {
+      "code": "E306",
+      "name": "Tocopherol-rich Extract (Vitamin E)",
+      "purpose": "Natural antioxidant that prevents fats from going rancid",
+      "category": "additive",
+      "regulatoryNote": "Permitted globally (EU, FSSAI, FDA).",
+      "whyItMatters": "Plant-derived vitamin E antioxidant with no safety concerns at food levels.",
+      "source": "EFSA Journal 2015;13(9):4247"
+    },
+    "E320": {
+      "code": "E320",
+      "name": "Butylated Hydroxyanisole (BHA)",
+      "purpose": "Synthetic antioxidant used in oils and snacks",
+      "category": "preservative",
+      "regulatoryNote": "Permitted with restrictions in EU, US (FDA), and India (FSSAI); listed by California Prop 65.",
+      "whyItMatters": "Classified as possibly carcinogenic to humans (IARC Group 2B); many brands have phased it out in favor of natural vitamin E.",
+      "uncertain": true,
+      "source": "EFSA Journal 2011;9(10):2392 & IARC"
+    },
+    "E321": {
+      "code": "E321",
+      "name": "Butylated Hydroxytoluene (BHT)",
+      "purpose": "Synthetic antioxidant to prevent fat oxidation",
+      "category": "preservative",
+      "regulatoryNote": "Permitted with strict limits in EU, US (FDA), and India (FSSAI).",
+      "whyItMatters": "Synthetic preservative with ongoing debate over high-dose animal studies; natural alternatives exist.",
+      "uncertain": true,
+      "source": "EFSA Journal 2012;10(3):2588"
+    },
+    "E322": {
+      "code": "E322",
+      "name": "Lecithins (Soy or Sunflower)",
+      "purpose": "Emulsifier that blends oil and water (common in chocolate)",
+      "category": "emulsifier",
+      "regulatoryNote": "Permitted globally (EU, FSSAI, FDA).",
+      "whyItMatters": "Natural emulsifier; check label if you have a soy allergy when the source is soy lecithin.",
+      "source": "EFSA Journal 2017;15(4):4742"
+    },
+    "E330": {
+      "code": "E330",
+      "name": "Citric Acid",
+      "purpose": "Acidity regulator and natural flavor enhancer",
+      "category": "additive",
+      "regulatoryNote": "Permitted globally (EU, FSSAI, FDA).",
+      "whyItMatters": "Very common food acid; safe for consumption, though frequent acidic drinks can wear tooth enamel.",
+      "source": "Codex GSFA & FSSAI"
+    },
+    "E338": {
+      "code": "E338",
+      "name": "Phosphoric Acid",
+      "purpose": "Acidifier that gives colas a sharp tang",
+      "category": "additive",
+      "regulatoryNote": "Permitted in EU, India (FSSAI), and US (FDA) within phosphate limits.",
+      "whyItMatters": "High intake of added phosphates from sodas and ultra-processed foods is associated with bone mineral and kidney concerns.",
+      "source": "EFSA Journal 2019;17(6):5674"
+    },
+    "E407": {
+      "code": "E407",
+      "name": "Carrageenan",
+      "purpose": "Seaweed-derived thickener and stabilizer",
+      "category": "emulsifier",
+      "regulatoryNote": "Permitted in EU (EFSA), India (FSSAI), and US (FDA); restricted in some EU infant formulas.",
+      "whyItMatters": "Some people report digestive discomfort; research on gut inflammation is ongoing and uncertain.",
+      "uncertain": true,
+      "source": "EFSA Journal 2018;16(4):5238"
+    },
+    "E412": {
+      "code": "E412",
+      "name": "Guar Gum",
+      "purpose": "Plant-based thickener and soluble fiber",
+      "category": "emulsifier",
+      "regulatoryNote": "Permitted globally (EU, FSSAI, FDA).",
+      "whyItMatters": "Derived from guar beans; generally safe, though large amounts may cause mild bloating.",
+      "source": "EFSA Journal 2017;15(2):4669"
+    },
+    "E415": {
+      "code": "E415",
+      "name": "Xanthan Gum",
+      "purpose": "Thickener and stabilizer in sauces and gluten-free baking",
+      "category": "emulsifier",
+      "regulatoryNote": "Permitted globally (EU, FSSAI, FDA).",
+      "whyItMatters": "Fermented carbohydrate thickener with a strong safety profile.",
+      "source": "EFSA Journal 2017;15(7):4909"
+    },
+    "E440": {
+      "code": "E440",
+      "name": "Pectins",
+      "purpose": "Fruit-derived gelling agent used in jams and yogurt",
+      "category": "emulsifier",
+      "regulatoryNote": "Permitted globally (EU, FSSAI, FDA).",
+      "whyItMatters": "Natural soluble fiber found in apples and citrus peels.",
+      "source": "EFSA Journal 2017;15(7):4866"
+    },
+    "E450": {
+      "code": "E450",
+      "name": "Diphosphates",
+      "purpose": "Raising agent, stabilizer, and moisture retainer",
+      "category": "emulsifier",
+      "regulatoryNote": "Permitted in EU, India (FSSAI), and US (FDA) within total phosphate ADI.",
+      "whyItMatters": "Contributes to total dietary phosphate load, which should be moderated especially for kidney health.",
+      "source": "EFSA Journal 2019;17(6):5674"
+    },
+    "E471": {
+      "code": "E471",
+      "name": "Mono- and Diglycerides of Fatty Acids",
+      "purpose": "Emulsifier used in baked goods, ice cream, and spreads",
+      "category": "emulsifier",
+      "regulatoryNote": "Permitted globally (EU, FSSAI, FDA).",
+      "whyItMatters": "Marker of industrial processing (NOVA 4); can be derived from plant oils (including palm oil) or animal fats.",
+      "source": "EFSA Journal 2017;15(11):5045"
+    },
+    "E476": {
+      "code": "E476",
+      "name": "Polyglycerol Polyricinoleate (PGPR)",
+      "purpose": "Emulsifier that reduces viscosity in chocolate",
+      "category": "emulsifier",
+      "regulatoryNote": "Permitted in EU (EFSA), India (FSSAI), and US (FDA).",
+      "whyItMatters": "Allows manufacturers to use less cocoa butter; safe within ADI limits.",
+      "source": "EFSA Journal 2017;15(3):4743"
+    },
+    "E500": {
+      "code": "E500",
+      "name": "Sodium Carbonates (Baking Soda)",
+      "purpose": "Raising agent and acidity regulator",
+      "category": "additive",
+      "regulatoryNote": "Permitted globally (EU, FSSAI, FDA).",
+      "whyItMatters": "Standard baking soda; safe in foods.",
+      "source": "Codex GSFA & FSSAI"
+    },
+    "E621": {
+      "code": "E621",
+      "name": "Monosodium Glutamate (MSG)",
+      "purpose": "Savory (umami) flavor enhancer",
+      "category": "additive",
+      "regulatoryNote": "Permitted in EU, India (FSSAI), and US (FDA) within limits.",
+      "whyItMatters": "Regulators consider MSG safe for the general public, though a small number of people report mild sensitivity.",
+      "source": "EFSA Journal 2017;15(7):4910 & US FDA"
+    },
+    "E950": {
+      "code": "E950",
+      "name": "Acesulfame K",
+      "purpose": "Zero-calorie artificial sweetener",
+      "category": "sweetener",
+      "regulatoryNote": "Permitted in EU, India (FSSAI), and US (FDA) within ADI.",
+      "whyItMatters": "WHO recommends against relying on non-sugar sweeteners for long-term weight control; long-term microbiome effects remain uncertain.",
+      "uncertain": true,
+      "source": "WHO Non-Sugar Sweeteners Guideline 2023 & EFSA"
+    },
+    "E951": {
+      "code": "E951",
+      "name": "Aspartame",
+      "purpose": "Low-calorie artificial sweetener",
+      "category": "sweetener",
+      "regulatoryNote": "Permitted in EU, India (FSSAI), and US (FDA); must carry a phenylalanine warning for PKU.",
+      "whyItMatters": "Classified by IARC as Group 2B (possibly carcinogenic) while JECFA maintained its existing daily limit; unsafe for people with phenylketonuria (PKU).",
+      "uncertain": true,
+      "source": "WHO/IARC/JECFA 2023 & EFSA"
+    },
+    "E955": {
+      "code": "E955",
+      "name": "Sucralose",
+      "purpose": "Zero-calorie artificial sweetener",
+      "category": "sweetener",
+      "regulatoryNote": "Permitted in EU, India (FSSAI), and US (FDA) within ADI.",
+      "whyItMatters": "Much sweeter than sugar; WHO advises limiting non-sugar sweeteners and heating sucralose at high temperatures is discouraged.",
+      "uncertain": true,
+      "source": "WHO Guideline 2023 & EFSA"
+    },
+    "E960": {
+      "code": "E960",
+      "name": "Steviol Glycosides (Stevia)",
+      "purpose": "Plant-derived high-intensity sweetener",
+      "category": "sweetener",
+      "regulatoryNote": "Permitted in EU (EFSA), India (FSSAI), and US (FDA).",
+      "whyItMatters": "Extracted from stevia leaves; does not raise blood sugar, though WHO advises moderation with all non-sugar sweeteners.",
+      "source": "EFSA Journal 2010;8(4):1537 & WHO 2023"
+    },
+    "E1422": {
+      "code": "E1422",
+      "name": "Acetylated Distarch Adipate",
+      "purpose": "Modified starch thickener for sauces and soups",
+      "category": "additive",
+      "regulatoryNote": "Permitted globally (EU, FSSAI, FDA).",
+      "whyItMatters": "Chemically modified starch used for texture stability in ultra-processed foods.",
+      "source": "EFSA Journal 2017;15(10):4911"
+    },
+    "E1442": {
+      "code": "E1442",
+      "name": "Hydroxypropyl Distarch Phosphate",
+      "purpose": "Modified starch thickener for yogurts and fillings",
+      "category": "additive",
+      "regulatoryNote": "Permitted globally (EU, FSSAI, FDA).",
+      "whyItMatters": "Helps keep creamy textures stable during processing and storage.",
+      "source": "EFSA Journal 2017;15(10):4911"
+    }
+  }
+}
