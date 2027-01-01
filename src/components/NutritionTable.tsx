@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { buildNutritionTable, type DailyValueStandard } from '../lib/nutrition/nutrition'
+import { useProfileStore } from '../store/profileStore'
 import type { ProductNutriments } from '../types/product'
-import { getDailyValueStandard, setDailyValueStandard } from '../utils/storage'
 
 interface NutritionTableProps {
   nutriments?: ProductNutriments
@@ -11,15 +11,11 @@ interface NutritionTableProps {
 }
 
 export function NutritionTable({ nutriments, servingSize, servingQuantity }: NutritionTableProps) {
-  const [standard, setStandard] = useState<DailyValueStandard>('WHO')
-
-  useEffect(() => {
-    void getDailyValueStandard().then(setStandard)
-  }, [])
+  const standard = useProfileStore((s) => s.profile.referenceStandard)
+  const setReferenceStandard = useProfileStore((s) => s.setReferenceStandard)
 
   const toggleStandard = (next: DailyValueStandard) => {
-    setStandard(next)
-    void setDailyValueStandard(next)
+    setReferenceStandard(next)
   }
 
   const table = useMemo(
