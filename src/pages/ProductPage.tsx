@@ -6,10 +6,13 @@ import { AllergensBanner } from '../components/AllergensBanner'
 import { BrandDetailsCard } from '../components/BrandDetailsCard'
 import { IngredientsSection } from '../components/IngredientsSection'
 import { NutritionTable } from '../components/NutritionTable'
+import { PersonalConflictsBanner } from '../components/PersonalConflictsBanner'
 import { ScoresBadgesCard } from '../components/ScoresBadgesCard'
 import { VerdictCard } from '../components/VerdictCard'
 import { useBarcodeLookup } from '../hooks/useBarcodeLookup'
 import { extractAllergens } from '../lib/ingredients/allergens'
+import { evaluateProfileConflicts } from '../lib/profile/conflicts'
+import { useProfileStore } from '../store/profileStore'
 
 interface ProductPageProps {
   barcode: string
@@ -19,6 +22,7 @@ interface ProductPageProps {
 
 export function ProductPage({ barcode, onBack, onSelectBarcode }: ProductPageProps) {
   const { product, lookupState, error, lookup, clearLookup } = useBarcodeLookup()
+  const profile = useProfileStore((s) => s.profile)
 
   const allergenResult = useMemo(() => {
     if (!product) return null
@@ -30,6 +34,11 @@ export function ProductPage({ barcode, onBack, onSelectBarcode }: ProductPagePro
       ingredientsText: product.ingredientsText,
     })
   }, [product])
+
+  const profileEval = useMemo(() => {
+    if (!product) return null
+    return evaluateProfileConflicts(product, profile)
+  }, [product, profile])
 
   useEffect(() => {
     void lookup(barcode)
@@ -113,8 +122,14 @@ export function ProductPage({ barcode, onBack, onSelectBarcode }: ProductPagePro
 
       {lookupState === 'found' && product && (
         <>
+          {profileEval && <PersonalConflictsBanner conflicts={profileEval.conflicts} />}
           {allergenResult && <AllergensBanner result={allergenResult} />}
-          {product.healthVerdict && <VerdictCard verdict={product.healthVerdict} />}
+          {product.healthVerdict && (
+            <VerdictCard
+              verdict={product.healthVerdict}
+              personalizedNote={profileEval?.personalizedNote}
+            />
+          )}
           <View style={styles.productCard}>
           <View style={styles.productImageArea}>
             {product.image ? (

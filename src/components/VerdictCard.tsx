@@ -16,6 +16,7 @@ import { ScoreRing } from './ScoreRing'
 
 interface VerdictCardProps {
   verdict: ScoringOutput
+  personalizedNote?: string | null
 }
 
 const VERDICT_STYLES: Record<
@@ -48,7 +49,7 @@ function VerdictIcon({ kind, color }: { kind: 'good' | 'moderate' | 'limit'; col
   return <OctagonAlert size={18} color={color} />
 }
 
-export function VerdictCard({ verdict }: VerdictCardProps) {
+export function VerdictCard({ verdict, personalizedNote }: VerdictCardProps) {
   const [expanded, setExpanded] = useState(false)
   const palette = VERDICT_STYLES[verdict.verdict]
 
@@ -71,6 +72,12 @@ export function VerdictCard({ verdict }: VerdictCardProps) {
           </View>
 
           <Text style={styles.reason}>{verdict.summaryReason}</Text>
+
+          {!!personalizedNote && (
+            <View style={styles.personalNoteBox}>
+              <Text style={styles.personalNoteText}>{personalizedNote}</Text>
+            </View>
+          )}
 
           <View style={styles.confidenceRow}>
             <Info size={12} color="#75877e" />
@@ -184,6 +191,19 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
     color: '#2b473c',
+  },
+  personalNoteBox: {
+    backgroundColor: '#fdf2ef',
+    borderLeftWidth: 3,
+    borderLeftColor: '#b53d2d',
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+  },
+  personalNoteText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#9c2f21',
   },
   confidenceRow: {
     flexDirection: 'row',

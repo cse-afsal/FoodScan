@@ -5,9 +5,12 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { AppHeader } from './src/components/AppHeader'
 import { BottomNav, type TabKey } from './src/components/BottomNav'
 import { HomePage } from './src/pages/HomePage'
+import { OnboardingPage } from './src/pages/OnboardingPage'
 import { PlaceholderPage } from './src/pages/PlaceholderPage'
 import { ProductPage } from './src/pages/ProductPage'
+import { ProfilePage } from './src/pages/ProfilePage'
 import { ScannerPage } from './src/pages/ScannerPage'
+import { useProfileStore } from './src/store/profileStore'
 
 type Screen =
   | { name: 'tabs' }
@@ -17,6 +20,11 @@ type Screen =
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'tabs' })
   const [activeTab, setActiveTab] = useState<TabKey>('scan')
+  const { profile, loaded, loadProfile } = useProfileStore()
+
+  useEffect(() => {
+    void loadProfile()
+  }, [loadProfile])
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -32,6 +40,17 @@ export default function App() {
     })
     return () => subscription.remove()
   }, [screen.name, activeTab])
+
+  if (loaded && !profile.onboardingDone) {
+    return (
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.onboardingSafeArea} edges={['top', 'bottom']}>
+          <StatusBar style="light" />
+          <OnboardingPage />
+        </SafeAreaView>
+      </SafeAreaProvider>
+    )
+  }
 
   const showChrome = screen.name !== 'scanner'
 
@@ -76,16 +95,11 @@ export default function App() {
         {screen.name === 'tabs' && activeTab === 'insights' && (
           <PlaceholderPage
             title="Nutrition Insights"
-            subtitle="Daily sugar, salt, and calorie tracking from your scanned foods arrives in Phase 5."
+            subtitle="Daily sugar, salt, and calorie tracking from your scanned foods arrives in Phase 6."
           />
         )}
 
-        {screen.name === 'tabs' && activeTab === 'profile' && (
-          <PlaceholderPage
-            title="Dietary Profile"
-            subtitle="Dietary preferences, allergen alerts, and custom avoided ingredients arrive in Phase 5."
-          />
-        )}
+        {screen.name === 'tabs' && activeTab === 'profile' && <ProfilePage />}
 
         {showChrome && (
           <BottomNav
@@ -104,4 +118,5 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#f8faf6' },
   scannerSafeArea: { backgroundColor: '#12271f' },
+  onboardingSafeArea: { flex: 1, backgroundColor: '#193d33' },
 })
