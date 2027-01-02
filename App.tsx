@@ -5,12 +5,14 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { AppHeader } from './src/components/AppHeader'
 import { BottomNav, type TabKey } from './src/components/BottomNav'
 import { HomePage } from './src/pages/HomePage'
+import { InsightsPage } from './src/pages/InsightsPage'
 import { OnboardingPage } from './src/pages/OnboardingPage'
 import { PlaceholderPage } from './src/pages/PlaceholderPage'
 import { ProductPage } from './src/pages/ProductPage'
 import { ProfilePage } from './src/pages/ProfilePage'
 import { ScannerPage } from './src/pages/ScannerPage'
 import { useProfileStore } from './src/store/profileStore'
+import { useTrackingStore } from './src/store/trackingStore'
 
 type Screen =
   | { name: 'tabs' }
@@ -21,10 +23,12 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'tabs' })
   const [activeTab, setActiveTab] = useState<TabKey>('scan')
   const { profile, loaded, loadProfile } = useProfileStore()
+  const loadTracking = useTrackingStore((s) => s.loadTracking)
 
   useEffect(() => {
     void loadProfile()
-  }, [loadProfile])
+    void loadTracking()
+  }, [loadProfile, loadTracking])
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -92,12 +96,7 @@ export default function App() {
           />
         )}
 
-        {screen.name === 'tabs' && activeTab === 'insights' && (
-          <PlaceholderPage
-            title="Nutrition Insights"
-            subtitle="Daily sugar, salt, and calorie tracking from your scanned foods arrives in Phase 6."
-          />
-        )}
+        {screen.name === 'tabs' && activeTab === 'insights' && <InsightsPage />}
 
         {screen.name === 'tabs' && activeTab === 'profile' && <ProfilePage />}
 

@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import * as Linking from 'expo-linking'
-import { ArrowLeft, Barcode, ExternalLink, RotateCcw } from 'lucide-react-native'
+import { ArrowLeft, Barcode, Check, ExternalLink, PlusCircle, RotateCcw } from 'lucide-react-native'
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { AddToTodayModal } from '../components/AddToTodayModal'
 import { AllergensBanner } from '../components/AllergensBanner'
 import { BrandDetailsCard } from '../components/BrandDetailsCard'
 import { IngredientsSection } from '../components/IngredientsSection'
@@ -23,6 +24,8 @@ interface ProductPageProps {
 export function ProductPage({ barcode, onBack, onSelectBarcode }: ProductPageProps) {
   const { product, lookupState, error, lookup, clearLookup } = useBarcodeLookup()
   const profile = useProfileStore((s) => s.profile)
+  const [logOpen, setLogOpen] = useState(false)
+  const [addedBanner, setAddedBanner] = useState(false)
 
   const allergenResult = useMemo(() => {
     if (!product) return null
@@ -124,6 +127,18 @@ export function ProductPage({ barcode, onBack, onSelectBarcode }: ProductPagePro
         <>
           {profileEval && <PersonalConflictsBanner conflicts={profileEval.conflicts} />}
           {allergenResult && <AllergensBanner result={allergenResult} />}
+
+          <Pressable
+            style={styles.addTodayBtn}
+            onPress={() => setLogOpen(true)}
+            accessibilityRole="button"
+          >
+            {addedBanner ? <Check size={17} color="#d9edac" /> : <PlusCircle size={17} color="#d9edac" />}
+            <Text style={styles.addTodayText}>
+              {addedBanner ? 'Added to today’s log' : 'Add to today'}
+            </Text>
+          </Pressable>
+
           {product.healthVerdict && (
             <VerdictCard
               verdict={product.healthVerdict}
@@ -194,6 +209,12 @@ export function ProductPage({ barcode, onBack, onSelectBarcode }: ProductPagePro
           servingQuantity={product.servingQuantity}
         />
         <BrandDetailsCard product={product} onSelectBarcode={onSelectBarcode} />
+        <AddToTodayModal
+          visible={logOpen}
+          product={product}
+          onClose={() => setLogOpen(false)}
+          onAdded={() => setAddedBanner(true)}
+        />
         </>
       )}
     </ScrollView>
@@ -319,6 +340,17 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 11, color: '#75837a' },
   divider: { height: 1, backgroundColor: '#eef1ec', marginVertical: 18 },
   spacer: { height: 14 },
+  addTodayBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#193d33',
+    borderRadius: 14,
+    paddingVertical: 12,
+    marginBottom: 14,
+  },
+  addTodayText: { color: '#d9edac', fontSize: 13, fontWeight: '700' },
   ingredientsText: { marginTop: 8, fontSize: 14, lineHeight: 22, color: '#2b473c' },
   ingredientsEmpty: { marginTop: 8, fontSize: 13, color: '#819088', fontStyle: 'italic' },
   comingCard: {
