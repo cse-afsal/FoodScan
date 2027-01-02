@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Lock, Plus, RotateCcw, ShieldAlert, X } from 'lucide-react-native'
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useProfileStore } from '../store/profileStore'
+import { useTrackingStore } from '../store/trackingStore'
 import {
   KNOWN_AVOID_SUGGESTIONS,
   type AllergyType,
@@ -49,6 +50,9 @@ export function ProfilePage() {
     setUnits,
     reopenOnboarding,
   } = useProfileStore()
+
+  const { setCustomTargets, resetCustomTargets, getEffectiveTargets } = useTrackingStore()
+  const targets = getEffectiveTargets(profile.referenceStandard)
 
   const [avoidInput, setAvoidInput] = useState('')
 
@@ -248,6 +252,44 @@ export function ProfilePage() {
         </View>
       </View>
 
+      {/* Daily Nutrition Targets */}
+      <View style={styles.card}>
+        <View style={styles.targetHeader}>
+          <Text style={styles.cardTitle}>Daily Nutrition Targets</Text>
+          <Pressable onPress={resetCustomTargets}>
+            <Text style={styles.resetText}>Reset to {profile.referenceStandard}</Text>
+          </Pressable>
+        </View>
+        <Text style={styles.cardSub}>
+          Customize your daily limits for the Nutrition Insights dashboard.
+        </Text>
+
+        <View style={styles.targetsGrid}>
+          {([
+            { key: 'calories', label: 'Calories (kcal)' },
+            { key: 'sugar', label: 'Sugar (g)' },
+            { key: 'sodium', label: 'Sodium (mg)' },
+            { key: 'saturatedFat', label: 'Sat Fat (g)' },
+            { key: 'protein', label: 'Protein (g)' },
+          ] as const).map((field) => (
+            <View key={field.key} style={styles.targetField}>
+              <Text style={styles.targetLabel}>{field.label}</Text>
+              <TextInput
+                style={styles.targetInput}
+                keyboardType="number-pad"
+                value={String(targets[field.key])}
+                onChangeText={(txt) => {
+                  const num = Number(txt.replace(/[^0-9]/g, ''))
+                  if (Number.isFinite(num) && num > 0) {
+                    setCustomTargets({ [field.key]: num })
+                  }
+                }}
+              />
+            </View>
+          ))}
+        </View>
+      </View>
+
       <Pressable style={styles.onboardingBtn} onPress={reopenOnboarding}>
         <RotateCcw size={15} color="#285d4c" />
         <Text style={styles.onboardingBtnText}>View App Intro &amp; Setup</Text>
@@ -371,4 +413,20 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   onboardingBtnText: { fontSize: 13, fontWeight: '700', color: '#285d4c' },
+  targetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  resetText: { fontSize: 12, fontWeight: '700', color: '#285d4c' },
+  targetsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  targetField: { width: '47%', gap: 4 },
+  targetLabel: { fontSize: 11, fontWeight: '600', color: '#5c6f65' },
+  targetInput: {
+    height: 40,
+    borderWidth: 1,
+    borderColor: '#dde5d9',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#193d33',
+    backgroundColor: '#f9fbf7',
+  },
 })
